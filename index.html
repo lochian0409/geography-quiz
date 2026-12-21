@@ -316,14 +316,7 @@ main:has(#lesson:not([hidden])) footer{display:none}
 #lesson.wide #controls,#lesson.wide #choices{display:flex;flex-wrap:wrap;justify-content:center;margin:5px 0}
 #lesson.wide #controls{min-width:260px}
 #lesson.wide svg{max-height:calc(100dvh - 196px)}
-@media(min-width:901px){#lesson .board{min-height:calc(100dvh - 100px)}#lesson.multi .board{min-height:0}}#lesson .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center;font-weight:700;font-size:clamp(16px,1.5vw,26px)}
-#lesson .trio>div{background:#fff;border-radius:14px;padding:10px 0;border:1px solid #dae6ed}
-#lesson .trio svg{max-height:calc(100dvh - 270px)}
-#lesson.multi .board{display:block}
-#lesson.multi article{padding:0;display:flex;align-items:center;gap:16px;justify-content:center;flex-wrap:wrap;margin-top:10px}
-#lesson.multi #choices,#lesson.multi #controls{margin:0}
-#lesson.multi h2,#lesson.multi #stage{display:none}
-#lesson.multi p{font-size:18px}
+@media(min-width:901px){#lesson .board{min-height:calc(100dvh - 100px)}}
 @media(max-width:900px),(orientation:portrait){
 #lesson .board{display:block;margin-top:6px}
 #lesson nav{flex-wrap:wrap;gap:3px}
@@ -335,10 +328,6 @@ main:has(#lesson:not([hidden])) footer{display:none}
 #lesson p,#lesson ul{font-size:18px;line-height:1.5}
 #key{font-size:13px;gap:10px}
 #controls,#choices{margin-top:10px}
-#lesson .trio{gap:3px;font-size:14px}
-#lesson .trio>div{padding:6px 0}
-#lesson.multi article{gap:8px}
-#lesson.multi #controls,#lesson.multi #choices{width:100%}
 #lesson.wide article{gap:0}
 #lesson.wide #choices{gap:5px}
 }
@@ -880,7 +869,7 @@ const pages=[
 ['理想行星風系','全球高、低緯度地區接收熱量不均，造成氣壓差異，進而產生風。'],
 ['赤道低壓帶','赤道地區終年受太陽接近直射，空氣受熱膨脹上升，形成低壓帶。'],
 ['副熱帶高壓帶','赤道地區上升的氣流至高空後向兩極流動，於北緯 30° 附近下沉，形成高壓帶。'],
-['地球自轉與風向','受地球自轉影響，水平運動的空氣在北半球向右偏、南半球向左偏，這種偏向作用稱為科氏力。<br><br>左右以氣流前進方向為準。'],
+['地球自轉與風向','受地球自轉影響，水平運動的空氣會發生偏轉。<br><strong>北半球向右偏，南半球向左偏。</strong><br>左右以氣流前進方向為準。'],
 ['流向赤道的氣流','副熱帶高壓帶的空氣沿地表流向赤道低壓帶。'],
 ['東北信風帶','受地球自轉影響，氣流向右偏轉，形成東北信風。'],
 ['流向高緯的氣流','副熱帶高壓帶的另一股氣流沿地表流向高緯地區。'],
@@ -888,14 +877,13 @@ const pages=[
 ['極地高壓帶','極地終年日照微弱，空氣受冷收縮下沉，形成高壓帶。'],
 ['流向中緯的氣流','極地高壓帶的空氣沿地表流向中緯度地區。'],
 ['極地東風帶','受地球自轉影響，氣流向右偏轉，形成極地東風帶。'],
-['副極地低壓帶','較溫暖的西風與較寒冷的極地東風在北緯 60° 附近輻合，氣流上升，形成低壓帶。'],
+['副極地低壓帶','較溫暖的西風與較寒冷的極地東風在北緯 60° 附近輻合。冷空氣密度較大，暖空氣沿冷空氣的斜面爬升，近地面形成低壓帶。'],
 ['南半球的行星風系','南、北半球的氣壓帶呈對稱分布。受地球自轉影響，南半球氣流向左偏轉。'],
 ['間熱帶輻合區','南、北半球的信風在赤道低壓帶匯合，故赤道低壓帶又稱間熱帶輻合區（I.T.C.Z.）。'],
 ['理想行星風系','全球共有四個高壓帶、三個低壓帶，以及六個風帶。'],
-['太陽直射位置的季移','地軸傾斜，地球繞太陽公轉時，太陽直射位置隨季節南北移動。'],
 ['行星風系的季移','太陽直射位置隨季節南北移動，氣壓帶及風帶亦隨之移動。']
 ];
-let n=0,m=0,north=true,up=false,turn=false,rain=false,multi=false,anim=0,phase=0;
+let n=0,m=0,turn=false,rain=false,anim=0,phase=0;
 const term=['春分','夏至','秋分','冬至'],where=['赤道','北回歸線','赤道','南回歸線'],cl='#183c53',purple='#7959aa',amber='#d56a08',gray='#526372';
 const line=(d,c,w,a='')=>'<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" '+a+'/>';
 const txt=(x,y,t,c=cl,z=20,anchor='middle')=>'<text x="'+x+'" y="'+y+'" font-size="'+z+'" font-weight="700" fill="'+c+'" text-anchor="'+anchor+'" dominant-baseline="central">'+t+'</text>';
@@ -909,108 +897,104 @@ const tip=(a,k)=>'marker-end="url(#'+a+k+')"';
 function cloud(x,y){
 return '<g transform="translate('+x+' '+y+')" stroke="#2080ac" stroke-width="3.5" stroke-linecap="round"><path fill="white" d="M-18 0a10 10 0 0 1 0-20a15 15 0 0 1 29-3a12 12 0 0 1 7 23Z"/><path d="M-12 7l-4 8M2 7l-4 8M16 7l-4 8"/></g>'
 }
-function globe(shift=0,k='learn',mini=false){
-const demo=n===3,season=n===16,full=n>=12, X=400,Y=336,R=255;
-let b='',f='',notes='',P=[90,60,30,0,-30,-60,-90],ys=[94,161,245,336,427,511,578],v=ys.map((y,i)=>y-shift*[0,12,23,34,23,12,0][i]);
-const edge=y=>Math.sqrt(Math.max(0,R*R-(y-Y)**2)),arc=(y,rev=false)=>[rev?655:145,y-10,'Q400',y+10,rev?145:655,y-10].join(' ');
-b+='<clipPath id="clip'+k+'">'+dot(X,Y,R,'white')+'</clipPath><g clip-path="url(#clip'+k+')">'+dot(X,Y,R,'url(#sea'+k+')');
-for(let i=-3;i<=3;i++)b+=line('M400 81Q'+(400+i*150)+' 336 400 591','#ffffff75',1.7);
-for(let i=0;i<7;i++){
-const y=ys[i],a=v[i],p=P[i],hi=i%2===0,c=hi?'#144c90':'#af1b3a',on=!demo&&n>=[8,11,2,1,12,12,12][i];
-let lat=Math.abs(p)+'°'+(p>0?'N':p<0?'S':'');
-if(on){
-let top=i===0?65:a-14,bot=i===6?614:a+14;
-b+='<path d="M'+arc(top)+'L'+arc(bot,true)+'Z" fill="'+(hi?'#58add5':'#f28ca5')+'" opacity=".93"/>';
-f+=txt(X,a,hi?'H':'L',c,28);
+function globe(shift=0,fold=1){
+const demo=n===3,season=n===15,k='windLesson',Y=336,R=255;
+const lat=[90,60,30,0,-30,-60,-90],ys=[81,161,245,336,427,511,591],v=[95,161,245,336,427,511,577].map((y,i)=>y-shift*[0,11,22,34,22,11,0][i]);
+const edge=y=>Math.sqrt(Math.max(0,R*R-(y-Y)**2));
+let b='<clipPath id="earthFace">'+dot(400,Y,R,'white')+'</clipPath>'+dot(400,Y,R,'url(#sea'+k+')'),sky='',coast='',south='',southText='',bands='',guides='',ink='';
+for(let i=-3;i<=3;i++)b+=line('M400 81Q'+(400+i*149)+' 336 400 591','#ffffff85',1.6);
+function ribbon(y,c){
+return '<rect x="145" y="'+(y-14)+'" width="510" height="28" fill="'+c+'" opacity=".91"/>'
 }
-b+=line('M'+arc(y),'#47769077',1.4,'stroke-dasharray="5 6"');
-if(!mini){
-let h=400+edge(y),name=['極地高壓帶','副極地低壓帶','副熱帶高壓帶','赤道低壓帶','副熱帶高壓帶','副極地低壓帶','極地高壓帶'][i];
-notes+=line('M'+h+' '+y+'H672','#8ba8b9',1.4,'stroke-dasharray="4 4"')+txt(681,y,lat,'#425f70',19,'start');
-if(on)notes+=txt(747,a,name,c,21,'start');
-if(i===3&&n>=13)notes+=txt(747,a+21,'I.T.C.Z.',c,16,'start');
-}else if(i===3)notes+=txt(667,y,'0°',cl,24,'start')
-}
+const names=['極地高壓帶','副極地低壓帶','副熱帶高壓帶','赤道低壓帶','副熱帶高壓帶','副極地低壓帶','極地高壓帶'];
+lat.forEach((p,i)=>{
+let y=ys[i],a=v[i],hi=i%2===0,c=hi?'#144c90':'#af1b3a',on=!demo&&n>=[8,11,2,1,12,12,12][i];
+if(!demo||i===3)guides+=line('M'+(400-edge(y))+' '+y+'H720','#6088a4aa',1.35,'stroke-dasharray="4 5"')+txt(728,y,Math.abs(p)+'°'+(p>0?'N':p<0?'S':''),'#38556a',19,'start');
+if(!on)return;
+let band=ribbon(a,hi?'#58add5':'#f28ca5'),mark=txt(400,a,hi?'H':'L',c,26);
+let tag=txt(794,a,n>=13&&i===3?'I.T.C.Z.　'+names[i]:names[i],c,21,'start');
+if(i>3){south+='<g clip-path="url(#earthFace)">'+band+'</g>';southText+=mark+tag}else{bands+=band;ink+=mark+tag}
+});
 if(!demo)for(let i=0;i<6;i++){
-let s=[9,6,4,12,12,12][i];if(n<s)continue;
-let y=(v[i]+v[i+1])/2,dy=(i%2?-1:1)*Math.min(23,(v[i+1]-v[i]-38)/2),dx=i===1||i===4?1:-1;
-f+=line('M400 '+(y-dy)+'V'+(y+dy-3*Math.sign(dy)),gray,3.3,tip('g',k)+' stroke-dasharray="4 6"');
-if(n===s&&n<12)continue;
-for(let x of [302,351,449,498]){
-let d='M'+(x-17*dx)+' '+(y-dy)+'q'+(4*dx)+' '+(dy*1.45)+' '+(34*dx)+' '+(dy*2);
-f+=line(d,'#fff9',6.8)+line(d,amber,4.3,tip('w',k))
+const s=[9,6,4,12,12,12][i];if(n<s)continue;
+let y=(v[i]+v[i+1])/2,dy=(i%2?-1:1)*Math.min(23,(v[i+1]-v[i]-39)/2),polar=i===0||i===5,west=i===1||i===4,dx=west?66:polar?-54:-35;
+let art='',reveal=n>s||n>=12;
+for(let mid of (polar?[305,400,495]:[275,400,525])){
+let x=mid-dx*.4,yy=y-dy;
+art+=line('M'+x+' '+yy+'v'+2*dy,gray,2.9,tip('g',k)+' stroke-dasharray="3.5 5" opacity=".86"');
+if(reveal){
+let d='M'+x+' '+yy+'c0 '+(dy*1.18)+' '+(dx*.4)+' '+(dy*(west||polar?1.43:1.47))+' '+dx+' '+(dy*(west||polar?1.53:2));
+art+=line(d,'#ffffffaa',6.3)+line(d,amber,4.25,tip('w',k))
 }
-if(!mini)notes+=line('M'+(400+edge(y))+' '+y+'H735','#9eb7c5',1.4)+txt(747,y,['極地東風帶','西風帶','東北信風帶','東南信風帶','西風帶','極地東風帶'][i],cl,21,'start')
 }
-b+=f+'</g>';
+let tag=reveal?line('M'+(400+edge(y))+' '+y+'H779','#a6bdc9',1.3)+txt(794,y,['極地東風帶','西風帶','東北信風帶','東南信風帶','西風帶','極地東風帶'][i],cl,21,'start'):'';
+if(i>=3){south+=art;southText+=tag}else ink+=art+tag;
+}
 if(!n||season){
-let h=336-shift*71;
-notes+=dot(55,h,30,'url(#sun'+k+')');
-for(let j of (season?[0]:[-160,-80,0,80,160]))notes+=line('M96 '+(h+j)+'H'+(400-edge(h+j)+10),'#e99918',3.6,tip('s',k));
+let h=v[3];sky+=dot(56,h,30,'url(#sun'+k+')');
+for(let j of (season?[0]:[-160,-80,0,80,160]))sky+=line('M96 '+(h+j)+'H'+(400-edge(h+j)+12),'#d98511',3.6,tip('s',k))
 }
 if(demo){
-let y=north?209:463,dy=up?-63:63,dx=(north?1:-1)*(up?1:-1)*110;
-notes+=txt(400,north?113:558,north?'北半球':'南半球',cl,26)+dot(400,y-dy,7,gray)+line('M400 '+(y-dy)+'v'+2*dy,gray,5,tip('g',k)+' stroke-dasharray="8 9"');
-if(turn)notes+=line('M400 '+(y-dy)+'q0 '+dy*1.35+' '+dx+' '+dy*1.8,amber,7,tip('w',k))+txt(400+dx*1.36,y,north?'右偏':'左偏','#964505',24)
+for(let sign of [-1,1]){
+let y=336+sign*128,x=400,dy=-66;
+ink+=txt(400,336+sign*219,sign<0?'北半球':'南半球',cl,26)+line('M400 '+(y-dy)+'v'+2*dy,gray,5,tip('g',k)+' stroke-dasharray="8 9"')+dot(400,y-dy,6,gray);
+if(turn)ink+=line('M400 '+(y-dy)+'q0 '+dy*1.32+ ' '+(-sign*124)+' '+dy*1.72,amber,7,tip('w',k))+txt(400-sign*138,y,sign<0?'右偏':'左偏','#904403',25)
+}
 }
 if(n>=1&&!demo&&!season){
-const air=d=>line(d,purple,4,tip('a',k));
-notes+=air('M141 336H81')+txt(47,336,'上升',purple,19);
-for(let hemi of (full?[1,-1]:[1])){
-let a='';
-if(n>=2)a+=air('M80 330 Q79 276 113 236 Q132 215 157 241')+txt(66,222,'下沉',purple,19);
-if(n>=8)a+=(n<11?air('M400 20V76'):'')+txt(441,41,'下沉',purple,19);
-if(n>=11)a+=air('M213 157 Q169 115 132 153 Q102 193 151 228')+air('M222 149 C170 93 266 13 351 24 Q400 27 400 76')+txt(143,96,'爬升',purple,19);
-if(hemi===-1)a=a.replace(/<text.*?<\/text>/g,'');
-notes+=hemi===1?a:'<g transform="translate(0 672) scale(1 -1)">'+a+'</g>'+txt(66,450,'下沉',purple,19)+txt(441,631,'下沉',purple,19)+txt(143,576,'爬升',purple,19)
+const high=d=>line(d,purple,3.75,tip('a',k)),low=d=>line(d,amber,3.75,tip('w',k));
+let lift=high('M139 331 Q100 329 93 302'),a='';
+sky+=lift+'<g transform="translate(0 672) scale(1 -1)">'+lift+'</g>'+txt(82,336,'上升',purple,17);
+if(n>=2)a+=high('M93 298 C82 241 123 219 151 240')+txt(107,209,'下沉',purple,18);
+if(n>=5)a+=low('M154 251 Q142 287 138 320');
+if(n>=7)a+=low('M158 234 Q172 196 204 166');
+if(n>=8)a+=high('M298 38 C346 20 393 29 395 72')+txt(437,46,'下沉',purple,18);
+if(n>=10)a+=low('M383 73 Q289 75 218 149');
+if(n>=11)a+=high('M205 155 C139 114 106 176 149 225')+high('M213 148 Q226 70 293 40')+txt(153,109,'爬升',purple,18);
+sky+=a;
+if(n>=12){
+south+='<g transform="translate(0 672) scale(1 -1)">'+a.replace(/<text.*?<\/text>/g,'')+'</g>';
+southText+=txt(107,463,'下沉',purple,18)+txt(437,626,'下沉',purple,18)+txt(153,563,'爬升',purple,18)
 }
-if(rain&&n===14)notes+=cloud(50,291)+cloud(77,137)+cloud(77,542);
+if(rain&&n===14)sky+=cloud(30,346)+cloud(73,171)+cloud(73,521);
 }
-return svg(k,mini?'12 62 700 553':'0 0 895 672',b+notes,demo?'水平氣流偏轉':pages[n][0])
+let result=b+'<g clip-path="url(#earthFace)">'+bands+'</g>';
+if(fold<1){
+result+='<g opacity="'+(.32+.68*fold)+'" transform="translate(0 336) scale(1 '+(2*fold-1)+') translate(0 -336)">'+south+'</g>'
+}else result+=south;
+result+=guides+ink+sky+'<g opacity="'+Math.max(0,(fold-.63)/.37)+'">'+southText+'</g>';
+return svg(k,demo?'100 60 690 552':'0 0 994 672',result,pages[n][0])
 }
-function orbit(t){
-let b='<ellipse cx="420" cy="320" rx="315" ry="216" stroke="#bdd0db" stroke-width="4" fill="none"/>'+dot(420,320,69,'url(#sunOrb)')+txt(420,320,'太陽','#84470a',22);
-for(let i=0;i<4;i++){
-let a=i*Math.PI/2,x=420-315*Math.sin(a),y=320-216*Math.cos(a),sel=m===i;
-const at=u=>[420-315*Math.sin(u),320-216*Math.cos(u)].join(' ');
-b+=line('M'+at(a+.55)+'L'+at(a+.75),'#7092a8',4,tip('o','Orb'));
-b+='<g transform="translate('+x+' '+y+') rotate(23.5)">'+dot(0,0,59,'url(#seaOrb)')+line('M0 -80V80','#244459',2.4)+line('M-59 0H59','#fff',2.5)+line('M-54 -23H54M-54 23H54','#fff',1.8,'stroke-dasharray="4 4"')+dot(i===3?-54:i===1?54:0,[0,-23,0,23][i],5,'#a44314')+'</g>';
-b+=txt(x+(i%2?0:147),y+(i%2?99:-10),[3,6,9,12][i]+'月・'+term[i],sel?'#00676d':cl,23);
-}
-const a=t*Math.PI/2,x=420-315*Math.sin(a),y=320-216*Math.cos(a);
-b+='<circle cx="'+x+'" cy="'+y+'" r="69" fill="none" stroke="#0a7778" stroke-width="4"/>';
-b+=txt(420,424,'地軸傾斜 23.5°',cl,20);
-return svg('Orb','0 0 840 640',b,'地球公轉與四季')
-}
-function paint(t){
-const shift=Math.sin(t*Math.PI/2);
-$('diagram').innerHTML=n===15?orbit(t):multi&&n===16?'<div class="trio">'+['12月','3月・9月','6月'].map((d,i)=>'<div>'+d+globe(i-1,'tiny'+i,true)+'</div>').join('')+'</div>':globe(shift);
-}
+function paint(t,fold=1){$('diagram').innerHTML=globe(Math.sin(t*Math.PI/2),fold)}
 function row(key,list,index){return '<div class="row">'+list.map((t,i)=>'<button data-action="'+key+'" data-i="'+i+'" aria-pressed="'+(index===i)+'">'+t+'</button>').join('')+'</div>'}
-function render(move=false){
+function render(move=false,mirror=false){
 cancelAnimationFrame(anim);
-const compare=multi&&n===16,old=document.activeElement,action=old.dataset.action,idx=old.dataset.i;
-$('lesson').classList.toggle('multi',compare);
-$('stage').textContent=n===0?'行星風系':n===3?'科氏力':n<=11?'北半球':n<=13?'南、北半球':n===14?'全球':'北半球節氣';
+const old=document.activeElement,action=old.dataset.action,idx=old.dataset.i;
+
+$('stage').textContent=n===0?'行星風系':n===3?'科氏力':n<=11?'北半球':n<=13?'南、北半球':n===14?'全球':'季移示意';
 $('topic').textContent=pages[n][0];
-$('detail').innerHTML=compare?'12 月氣壓帶與風帶南移，6 月北移。':pages[n][1]+(n>=15?'<br><br>'+term[m]+'時，太陽直射'+where[m]+(n===16&&m%2?'，氣壓帶及風帶'+(m===1?'北':'南')+'移':'')+'。':'');
+$('detail').innerHTML=pages[n][1]+(n>=15?'<br><br>'+term[m]+'時，太陽直射'+where[m]+(n===15&&m%2?'，氣壓帶及風帶'+(m===1?'北':'南')+'移':'')+'。':'');
 $('assume').hidden=n!==0;
-$('key').innerHTML=n===0||n===15?'':n===3?'<span><b style="color:#526372">┄</b> 原移動方向</span><span><b style="color:#c86106">━</b> 偏轉後方向</span>':(n===16?'':'<span><b style="color:#7959aa">⤴</b> 升降及高空氣流</span>')+(n>=4?'<span><b style="color:#526372">⇢</b> 氣壓梯度力</span><span><b style="color:#c86106">➜</b> 近地面風向</span>':'');
-$('choices').innerHTML=n===3?row('hem',['北半球','南半球'],+!north)+row('dir',['向北','向南'],+!up)+'<button data-action="turn">'+(turn?'隱藏偏轉':'顯示偏轉')+'</button>':n===14?'<button data-action="rain">'+(rain?'隱藏降水':'顯示降水')+'</button>':n>=15?((compare?'':row('term',term.map((d,i)=>[3,6,9,12][i]+'月<br>'+d),m))+(n===16?row('multi',['單圖','比較'],+multi):'')):'';
+$('key').innerHTML=n===0?'':n===3?'<span><b style="color:#526372">┄</b> 原移動方向</span><span><b style="color:#c86106">━</b> 偏轉後方向</span>':(n===15?'':'<span><b style="color:#7959aa">⤴</b> 升降及高空氣流</span>')+(n>=4?'<span><b style="color:#526372">⇢</b> 氣壓梯度力</span><span><b style="color:#c86106">➜</b> 近地面風向</span>':'');
+$('choices').innerHTML=n===3?'<button data-action="turn">'+(turn?'隱藏偏轉':'顯示偏轉')+'</button>':n===14?'<button data-action="rain">'+(rain?'隱藏降水':'顯示降水')+'</button>':n>=15?row('term',term.map((d,i)=>[3,6,9,12][i]+'月<br>'+d),m):'';
 if(action)$('choices').querySelector('[data-action="'+action+'"]'+(idx?'[data-i="'+idx+'"]':''))?.focus({preventScroll:true});
 $('choices').hidden=!$('choices').children.length;
 $('rewind').disabled=n===0;
-$('advance').textContent=({0:'從赤道開始',4:'顯示偏轉',6:'顯示偏轉',9:'顯示偏轉',11:'加入南半球',14:'觀察季移',15:'觀察風帶',16:'回到開頭'})[n]||'下一步';
+$('advance').textContent=({0:'從赤道開始',4:'顯示偏轉',6:'顯示偏轉',9:'顯示偏轉',11:'加入南半球',14:'觀察季移',15:'回到開頭'})[n]||'下一步';
 [...$('phases').children].forEach((b,i)=>b.setAttribute('aria-current',i===(n<12?0:n<14?1:n===14?2:3)));
+if(mirror&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+let begin=performance.now();
+function reflect(t){let u=Math.min(1,Math.max(0,(t-begin)/1050));paint(0,(1-Math.cos(Math.PI*u))/2);if(u<1)anim=requestAnimationFrame(reflect)}
+paint(0,0);anim=requestAnimationFrame(reflect);return}
 if(!move||matchMedia('(prefers-reduced-motion: reduce)').matches){phase=m;paint(m);return}
 let from=phase,delta=((m-from+6)%4+4)%4-2,start=performance.now();
 function tick(now){let t=Math.min(1,Math.max(0,(now-start)/650));phase=from+delta*t*t*(3-2*t);paint(phase);if(t<1)anim=requestAnimationFrame(tick);else phase=m}
 anim=requestAnimationFrame(tick)
 }
-function step(i){if(i===0){north=true;up=false;rain=false;turn=false;m=0}n=i;multi=false;render()}
+function step(i){const mirror=i===12&&n===11;if(i===0){rain=false;m=0}if(i===3)turn=false;n=i;render(false,mirror)}
 $('choices').onclick=e=>{
 const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,k=b.dataset.action;
-if(k==='hem')north=!i;if(k==='dir')up=!i;if(k==='turn')turn=!turn;if(k==='term')m=i;if(k==='multi')multi=!!i;if(k==='rain')rain=!rain;
+if(k==='turn')turn=!turn;if(k==='term')m=i;if(k==='rain')rain=!rain;
 render(k==='term')
 };
 $('studyStart').onclick=()=>{$('menu').hidden=$('geoHeader').hidden=true;$('lesson').hidden=false;step(0);window.scrollTo(0,0)};
@@ -1022,7 +1006,15 @@ $('hideText').onclick=()=>{let h=$('copy').hidden=!$('copy').hidden;$('lesson').
 $('expand').hidden=!document.fullscreenEnabled;
 $('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.onfullscreenchange=()=>$('expand').textContent=document.fullscreenElement?'退出全螢幕':'全螢幕';
-window.addEventListener('keydown',e=>{if($('lesson').hidden||e.repeat)return;if(e.key==='ArrowRight')$('advance').click();if(e.key==='ArrowLeft')$('rewind').click()});
+window.addEventListener('keydown',e=>{
+if($('lesson').hidden||e.altKey||e.metaKey||e.ctrlKey)return;
+const f=['ArrowRight','PageDown'].includes(e.key);
+if(!f&&!['ArrowLeft','PageUp'].includes(e.key))return;
+e.preventDefault();if(e.repeat)return;
+if(n===3&&turn!==f){turn=f;render();return}
+if(n===15&&(f?m<3:m>0)){m+=f?1:-1;render(true);return}
+$(f?'advance':'rewind').click()
+});
 })();
 </script></body>
 </html>
